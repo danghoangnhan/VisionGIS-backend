@@ -23,6 +23,10 @@ async def lifespan(app: FastAPI):
     yield
 
 
+async def health():
+    return {"status": "ok"}
+
+
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
     app = FastAPI(
@@ -33,10 +37,7 @@ def create_app() -> FastAPI:
     )
     app.include_router(models_router.router)
     app.include_router(tasks_router.router)
-
-    @app.get("/health")
-    async def health():
-        return {"status": "ok"}
+    app.add_api_route("/health", health, methods=["GET"])
 
     return app
 

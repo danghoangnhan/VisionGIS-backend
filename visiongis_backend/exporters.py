@@ -3,7 +3,6 @@
 import os
 from abc import ABC, abstractmethod
 
-from .models import Model
 from .settings import get_settings
 
 

@@ -82,17 +82,45 @@ class ModelService:
         model = self.resolve_model(name)
         return self._model_repo.get_status(model)
 
+    @staticmethod
+    def _do_download(model_name: str, output_dir: str):
+        return download_model(model_name, output_dir)
+
+    @staticmethod
+    def _do_export(model: Model, output_dir: str, imgsz: int, opset: int):
+        if model.source == "ultralytics":
+            from ..exporters_ultralytics import UltralyticsExporter
+
+            exporter = UltralyticsExporter(output_dir, imgsz, opset)
+        elif model.source == "huggingface":
+            from ..exporters_huggingface import HuggingFaceExporterFactory
+
+            exporter = HuggingFaceExporterFactory.create(
+                model, output_dir, opset
+            )
+        elif model.source == "roboflow":
+            from ..exporters_roboflow import RoboflowExporter
+
+            exporter = RoboflowExporter(output_dir, opset)
+        else:
+            raise ValueError(f"Unknown source: {model.source}")
+        return exporter.export(model)
+
+    @staticmethod
+    def _do_setup(model: Model, output_dir: str, imgsz: int, opset: int):
+        setup = ModelSetup(output_dir, imgsz, opset)
+        setup.setup(model)
+
     def start_download(self, req: DownloadRequest) -> TaskCreated:
         """Start an async model download."""
         model = self.resolve_model(req.model_name)
         task = self._task_repo.create("download", model.name)
         output_dir = req.output_dir or self._settings.downloads_dir
 
-        def _do_download():
-            return download_model(model.name, output_dir)
-
         asyncio.create_task(
-            self._task_repo.manager.run_in_background(task, _do_download)
+            self._task_repo.manager.run_in_background(
+                task, lambda: self._do_download(model.name, output_dir)
+            )
         )
         return TaskCreated(task_id=task.task_id)
 
@@ -104,27 +132,10 @@ class ModelService:
         imgsz = req.imgsz or self._settings.default_imgsz
         opset = req.opset or self._settings.default_opset
 
-        def _do_export():
-            if model.source == "ultralytics":
-                from ..exporters_ultralytics import UltralyticsExporter
-
-                exporter = UltralyticsExporter(output_dir, imgsz, opset)
-            elif model.source == "huggingface":
-                from ..exporters_huggingface import HuggingFaceExporterFactory
-
-                exporter = HuggingFaceExporterFactory.create(
-                    model, output_dir, opset
-                )
-            elif model.source == "roboflow":
-                from ..exporters_roboflow import RoboflowExporter
-
-                exporter = RoboflowExporter(output_dir, opset)
-            else:
-                raise ValueError(f"Unknown source: {model.source}")
-            return exporter.export(model)
-
         asyncio.create_task(
-            self._task_repo.manager.run_in_background(task, _do_export)
+            self._task_repo.manager.run_in_background(
+                task, lambda: self._do_export(model, output_dir, imgsz, opset)
+            )
         )
         return TaskCreated(task_id=task.task_id)
 
@@ -136,12 +147,10 @@ class ModelService:
         imgsz = req.imgsz or self._settings.default_imgsz
         opset = req.opset or self._settings.default_opset
 
-        def _do_setup():
-            setup = ModelSetup(output_dir, imgsz, opset)
-            setup.setup(model)
-
         asyncio.create_task(
-            self._task_repo.manager.run_in_background(task, _do_setup)
+            self._task_repo.manager.run_in_background(
+                task, lambda: self._do_setup(model, output_dir, imgsz, opset)
+            )
         )
         return TaskCreated(task_id=task.task_id)
 
