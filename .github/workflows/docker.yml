@@ -18,9 +18,9 @@ jobs:
       matrix:
         include:
           - image: visiongis-triton
-            dockerfile: Dockerfile
+            target: triton
           - image: visiongis-api
-            dockerfile: Dockerfile.api
+            target: api
     steps:
       - uses: actions/checkout@v4
 
@@ -45,7 +45,8 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: ${{ matrix.dockerfile }}
+          file: Dockerfile
+          target: ${{ matrix.target }}
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

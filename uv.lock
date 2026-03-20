@@ -5924,6 +5924,8 @@ name = "visiongis-backend"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "onnx", version = "1.19.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
+    { name = "onnx", version = "1.20.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
     { name = "onnxruntime", version = "1.20.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
     { name = "onnxruntime", version = "1.24.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
     { name = "onnxruntime", version = "1.24.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -6007,6 +6009,7 @@ requires-dist = [
     { name = "huggingface-hub", marker = "extra == 'huggingface'" },
     { name = "numpy", marker = "extra == 'dev'" },
     { name = "numpy", marker = "extra == 'test'" },
+    { name = "onnx", specifier = ">=1.19.1" },
     { name = "onnx", marker = "extra == 'dev'" },
     { name = "onnx", marker = "extra == 'ultralytics'" },
     { name = "onnxruntime", specifier = ">=1.20.1" },

@@ -34,7 +34,8 @@ services:
   api:
     build:
       context: .
-      dockerfile: Dockerfile.api
+      dockerfile: Dockerfile
+      target: api
     container_name: visiongis-api
     ports:
       - "9000:9000"
