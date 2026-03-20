@@ -1,0 +1,66 @@
+services:
+  triton:
+    image: nvcr.io/nvidia/tritonserver:24.08-py3
+    container_name: visiongis-triton
+    command: >
+      tritonserver
+      --model-repository=/models
+      --strict-model-config=false
+      --log-verbose=1
+    ports:
+      - "8000:8000"  # HTTP
+      - "8001:8001"  # gRPC
+      - "8002:8002"  # Metrics (Prometheus)
+    volumes:
+      - ./model_repository:/models:ro
+    shm_size: "2g"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/v2/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: visiongis-api
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./model_repository:/app/model_repository
+      - ./downloads:/app/downloads
+    environment:
+      - MODEL_REPOSITORY=/app/model_repository
+      - TRITON_URL=triton:8001
+      - DEFAULT_IMGSZ=640
+      - DEFAULT_OPSET=17
+      - DOWNLOADS_DIR=/app/downloads
+      - API_HOST=0.0.0.0
+      - API_PORT=9000
+      - LOG_LEVEL=INFO
+      - MAX_BATCH_SIZE=8
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped

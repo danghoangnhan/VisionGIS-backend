@@ -1,0 +1,89 @@
+[project]
+name = "visiongis-backend"
+version = "0.1.0"
+description = "NVIDIA Triton Inference Server backend for VisionGIS QGIS plugin"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.9"
+authors = [
+    {name = "danghoangnhan", email = "danghoangnhan@gmail.com"},
+]
+
+dependencies = [
+    "onnxruntime>=1.20.1",
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    "rfdetr>=1.3.0",
+    "segmentation-models-pytorch>=0.5.0",
+    "ultralytics>=8.4.24",
+]
+
+[project.optional-dependencies]
+ultralytics = [
+    "ultralytics",
+    "onnx",
+]
+huggingface = [
+    "huggingface_hub",
+    "optimum[onnxruntime]",
+    "torch",
+    "torchvision",
+    "segmentation-models-pytorch",
+    "safetensors",
+]
+roboflow = [
+    "rfdetr",
+]
+api = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+]
+test = [
+    "pytest",
+    "numpy",
+    "tritonclient[grpc]",
+    "httpx",
+]
+dev = [
+    "ultralytics",
+    "onnx",
+    "huggingface_hub",
+    "optimum[onnxruntime]",
+    "torch",
+    "torchvision",
+    "segmentation-models-pytorch",
+    "safetensors",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "httpx",
+    "pytest",
+    "numpy",
+    "tritonclient[grpc]",
+    "ruff",
+]
+
+[project.scripts]
+visiongis-download = "visiongis_backend.downloaders:cli_main"
+visiongis-export-ultralytics = "visiongis_backend.exporters_ultralytics:cli_main"
+visiongis-export-huggingface = "visiongis_backend.exporters_huggingface:cli_main"
+visiongis-export-roboflow = "visiongis_backend.exporters_roboflow:cli_main"
+visiongis-setup = "visiongis_backend.orchestrator:cli_main"
+
+[project.urls]
+Homepage = "https://github.com/danghoangnhan/VisionGIS-backend"
+Repository = "https://github.com/danghoangnhan/VisionGIS-backend"
+Issues = "https://github.com/danghoangnhan/VisionGIS-backend/issues"
+
+[tool.setuptools.packages.find]
+include = ["visiongis_backend*"]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
